@@ -25,13 +25,15 @@
         <span class="w-8 h-px bg-gold/30"></span>
         {{ $t('Шарҳи ҳуши сунъӣ') }}
       </div>
-      <p class="font-serif text-lg md:text-xl leading-relaxed text-gray-800 whitespace-pre-line italic">{{ response }}</p>
+      <div class="ai-md font-serif text-lg md:text-xl leading-relaxed text-gray-800" v-html="renderedResponse"></div>
     </div>
   </div>
 </template>
 <script setup>
 import { t } from '../i18n'
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { marked } from 'marked'
+import DOMPurify from 'dompurify'
 import { API_URL } from '../config'
 
 useSeo({
@@ -42,6 +44,7 @@ const route = useRoute()
 const query = ref(route.query.query || '')
 const response = ref('')
 const loading = ref(false)
+const renderedResponse = computed(() => DOMPurify.sanitize(marked.parse(response.value, { breaks: true })))
 const send = async () => {
   if (!query.value.trim()) return
   loading.value = true; response.value = ''
@@ -54,3 +57,17 @@ const send = async () => {
 }
 onMounted(() => { if (query.value) send() })
 </script>
+<style scoped>
+.ai-md :deep(h1), .ai-md :deep(h2), .ai-md :deep(h3), .ai-md :deep(h4) { font-weight: 700; margin: 1.2em 0 0.5em; line-height: 1.3; }
+.ai-md :deep(h1) { font-size: 1.5em; }
+.ai-md :deep(h2) { font-size: 1.3em; }
+.ai-md :deep(h3), .ai-md :deep(h4) { font-size: 1.15em; }
+.ai-md :deep(p) { margin: 0.7em 0; }
+.ai-md :deep(strong) { font-weight: 700; }
+.ai-md :deep(em) { font-style: italic; }
+.ai-md :deep(ul) { list-style: disc; padding-left: 1.5em; margin: 0.7em 0; }
+.ai-md :deep(ol) { list-style: decimal; padding-left: 1.5em; margin: 0.7em 0; }
+.ai-md :deep(blockquote) { border-left: 3px solid #d4af37; padding-left: 1em; margin: 0.8em 0; font-style: italic; }
+.ai-md :deep(hr) { margin: 1.2em 0; opacity: 0.2; }
+.ai-md > :deep(:first-child) { margin-top: 0; }
+</style>
