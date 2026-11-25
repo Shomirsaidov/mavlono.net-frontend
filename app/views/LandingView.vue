@@ -312,7 +312,8 @@ const steps = [
 
 const videos = [
   { id: 'v1', title: 'Мусоҳиба дар Sughd TV — 1', src: 'https://www.youtube-nocookie.com/embed/xp-xcWJOdTA' },
-  { id: 'v2', title: 'Мусоҳиба дар Sughd TV — 2', src: 'https://www.youtube-nocookie.com/embed/vd0fOLZYWAI?start=138' },
+  { id: 'v2', title: 'Мусоҳиба дар SM1 TV — 2', src: 'https://www.youtube-nocookie.com/embed/vd0fOLZYWAI?start=138' },
+  { id: 'v3', title: 'Муарифии барнома дар Ilm Furug — 2', src: 'https://www.youtube-nocookie.com/embed/OXw5gkyjP6A' },
 ]
 
 // Lucide-style 24x24 icon bodies (stroke icons, no emojis).
