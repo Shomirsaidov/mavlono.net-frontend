@@ -17,7 +17,30 @@
       </div>
     </div>
 
-    <div v-if="response" class="bg-white p-8 rounded-3xl border border-border border-l-4 border-l-gold shadow-2xl relative overflow-hidden group">
+    <div v-if="loading" class="bg-white p-8 rounded-3xl border border-border border-l-4 border-l-gold shadow-2xl relative overflow-hidden">
+      <div class="flex items-center gap-4 mb-6">
+        <div class="relative flex h-10 w-10 items-center justify-center">
+          <span class="absolute inline-flex h-full w-full rounded-full bg-gold/30 animate-ping"></span>
+          <span class="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-gold/15 text-gold">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-pulse"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>
+          </span>
+        </div>
+        <Transition name="fade-msg" mode="out-in">
+          <div :key="msgIndex" class="font-serif text-lg text-text-main">
+            {{ $t(loadingMessages[msgIndex]) }}<span class="dots"></span>
+          </div>
+        </Transition>
+      </div>
+      <div class="space-y-3">
+        <div class="skeleton h-4 w-full"></div>
+        <div class="skeleton h-4 w-11/12"></div>
+        <div class="skeleton h-4 w-4/5"></div>
+        <div class="skeleton h-4 w-9/12"></div>
+        <div class="skeleton h-4 w-2/5"></div>
+      </div>
+    </div>
+
+    <div v-else-if="response" class="bg-white p-8 rounded-3xl border border-border border-l-4 border-l-gold shadow-2xl relative overflow-hidden group">
       <div class="absolute top-0 right-0 p-4 opacity-[0.03] group-hover:opacity-[0.07] transition-opacity">
         <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
       </div>
@@ -31,7 +54,7 @@
 </template>
 <script setup>
 import { t } from '../i18n'
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
 import { API_URL } from '../config'
@@ -44,6 +67,21 @@ const route = useRoute()
 const query = ref(route.query.query || '')
 const response = ref('')
 const loading = ref(false)
+const loadingMessages = [
+  'Шеър хонда мешавад',
+  'Маънои мисраъҳо таҳлил мешавад',
+  'Тасвирҳо ва ишораҳо ҷустуҷӯ мешаванд',
+  'Андешаи асосӣ ҷамъбаст мешавад',
+  'Шарҳ навишта мешавад',
+]
+const msgIndex = ref(0)
+let msgTimer = null
+watch(loading, (v) => {
+  clearInterval(msgTimer)
+  msgIndex.value = 0
+  if (v) msgTimer = setInterval(() => { msgIndex.value = Math.min(msgIndex.value + 1, loadingMessages.length - 1) }, 2800)
+})
+onBeforeUnmount(() => clearInterval(msgTimer))
 const renderedResponse = computed(() => DOMPurify.sanitize(marked.parse(response.value, { breaks: true })))
 const send = async () => {
   if (!query.value.trim()) return
@@ -58,6 +96,13 @@ const send = async () => {
 onMounted(() => { if (query.value) send() })
 </script>
 <style scoped>
+.skeleton { border-radius: 9999px; background: linear-gradient(90deg, #eee 25%, #f8f1d8 50%, #eee 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.fade-msg-enter-active, .fade-msg-leave-active { transition: opacity .3s ease, transform .3s ease; }
+.fade-msg-enter-from { opacity: 0; transform: translateY(6px); }
+.fade-msg-leave-to { opacity: 0; transform: translateY(-6px); }
+.dots::after { content: ''; animation: dots 1.4s steps(4, end) infinite; }
+@keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75%, 100% { content: '...'; } }
 .ai-md :deep(h1), .ai-md :deep(h2), .ai-md :deep(h3), .ai-md :deep(h4) { font-weight: 700; margin: 1.2em 0 0.5em; line-height: 1.3; }
 .ai-md :deep(h1) { font-size: 1.5em; }
 .ai-md :deep(h2) { font-size: 1.3em; }
