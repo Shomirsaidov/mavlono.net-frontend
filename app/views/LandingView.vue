@@ -107,6 +107,36 @@
         </div>
       </section>
 
+      <!-- Poems from the site (a fresh random selection on every visit) -->
+      <section v-if="samplePoems.length" id="poems" class="scroll-mt-20 mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28" aria-labelledby="poems-title">
+        <div class="reveal mx-auto max-w-2xl text-center">
+          <div class="eyebrow">{{ $t('Шеърҳои сомона') }}</div>
+          <h2 id="poems-title" class="section-h2">{{ $t('Чанд шеър аз сомона') }}</h2>
+          <p class="mt-4 text-text-muted">{{ $t('Ҳар дафъа шеърҳои дигар — як нигоҳ ба он чи дар mavlono.net мехонед.') }}</p>
+        </div>
+        <div class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <router-link
+            v-for="(p, i) in samplePoems"
+            :key="p.id"
+            :to="poemPath(p)"
+            class="reveal poem-card group decoration-transparent"
+            :style="{ transitionDelay: (i % 4) * 70 + 'ms' }"
+          >
+            <p class="font-serif text-[1.05rem] italic leading-[1.9] text-text-main whitespace-pre-line">{{ excerpt(p.content) }}</p>
+            <div class="mt-auto flex items-center gap-3 border-t border-border pt-4">
+              <PoetAvatar :src="p.poet?.avatar" :alt="p.poet?.name" size="32" />
+              <span class="text-[0.82rem] font-bold text-text-main group-hover:text-indigo">{{ p.poet?.name }}</span>
+            </div>
+          </router-link>
+        </div>
+        <div class="reveal mt-10 text-center">
+          <router-link to="/catalog" class="inline-flex items-center gap-2 text-sm font-bold text-indigo hover:underline">
+            {{ $t('Ҳамаи шеърҳо') }}
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </router-link>
+        </div>
+      </section>
+
       <!-- Features -->
       <section id="features" class="scroll-mt-20 mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28">
         <div class="reveal mx-auto max-w-2xl text-center">
@@ -268,8 +298,25 @@
 </template>
 
 <script setup>
-import { onMounted, onBeforeUnmount } from 'vue'
+import { computed, onMounted, onBeforeUnmount } from 'vue'
 import { lang, setLang, hasStoredLang, setLangTemporarily } from '../i18n'
+import { API_URL } from '../config'
+import { poemPath } from '../utils/slug'
+import { poemLines } from '../utils/text'
+import PoetAvatar from '../components/PoetAvatar.vue'
+
+// 8 random poems, drawn again on every page render. If the API is unavailable the
+// section is simply hidden instead of breaking the landing page.
+const { data: samplePoemsData } = await useAsyncData(
+  'landing-poems',
+  () => $fetch(`${API_URL}/api/poems/random`, { query: { limit: 8 } }).catch(() => []),
+  { default: () => [] },
+)
+const samplePoems = computed(() => (Array.isArray(samplePoemsData.value) ? samplePoemsData.value : []))
+const excerpt = (content) => {
+  const lines = poemLines(content, 5)
+  return lines.slice(0, 4).join('\n') + (lines.length > 4 ? '\n…' : '')
+}
 
 const year = new Date().getFullYear()
 
@@ -467,6 +514,15 @@ onBeforeUnmount(() => {
 }
 .feature-card:hover .feature-icon { @apply bg-indigo text-white; }
 
+.poem-card {
+  @apply flex flex-col gap-5 rounded-3xl border border-border bg-white p-7 transition-all duration-300;
+}
+.poem-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(197, 160, 89, 0.45);
+  box-shadow: 0 24px 40px -18px rgba(49, 46, 129, 0.2);
+}
+
 .step {
   @apply flex gap-5 rounded-3xl border border-border bg-bg p-6;
 }
@@ -520,5 +576,6 @@ onBeforeUnmount(() => {
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }
   .feature-card:hover { transform: none; }
+  .poem-card:hover { transform: none; }
 }
 </style>

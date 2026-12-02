@@ -64,6 +64,10 @@ const en = {
   'Шеър ёфт нашуд': 'No poems found',
   'Бо ин филтрҳо ягон шеър ёфт нашуд. Филтрҳоро тағйир диҳед.': 'No poems match these filters. Try changing them.',
   'Муфассал хонед →': 'Read more →',
+  'Шеърҳои сомона': 'Poems on the site',
+  'Чанд шеър аз сомона': 'A few poems from the site',
+  'Ҳар дафъа шеърҳои дигар — як нигоҳ ба он чи дар mavlono.net мехонед.': 'A different selection every time — a glimpse of what you can read on mavlono.net.',
+  'Ҳамаи шеърҳо': 'All poems',
 
   // Catalog & search
   'Каталог ва ҷустуҷӯ': 'Catalog & search',
