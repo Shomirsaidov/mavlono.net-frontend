@@ -76,7 +76,7 @@ const handleLogin = async () => {
     
     if (data.success) {
       adminStore.login(data.token)
-      router.push('/admin/poems')
+      router.push('/admin')
     } else {
       error.value = data.error || t('Хатогӣ дар воридшавӣ')
     }

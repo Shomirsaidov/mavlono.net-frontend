@@ -25,7 +25,6 @@ export default defineNuxtConfig({
   // rendered in the browser only. Everything else is rendered on the server so
   // crawlers receive complete HTML.
   routeRules: {
-    '/admin': { redirect: '/admin/poems' },
     '/admin/**': { ssr: false },
     '/users/**': { ssr: false },
     '/profile': { ssr: false },

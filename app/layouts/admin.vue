@@ -28,7 +28,7 @@
             :to="item.path"
             class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all group"
             :class="[
-              $route.path.startsWith(item.path) 
+              isActive(item)
                 ? 'bg-indigo text-white shadow-lg shadow-indigo/20' 
                 : 'text-text-muted hover:bg-indigo-light hover:text-indigo'
             ]"
@@ -39,8 +39,16 @@
           </router-link>
         </nav>
 
-        <!-- Logout -->
-        <div class="mt-auto pt-6 border-t border-border">
+        <!-- Footer actions -->
+        <div class="mt-auto pt-6 border-t border-border space-y-1">
+          <a
+            href="/"
+            target="_blank"
+            class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-text-muted hover:bg-indigo-light hover:text-indigo transition-all"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+            {{ $t('Кушодани сомона') }}
+          </a>
           <button 
             @click="handleLogout"
             class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-heart hover:bg-heart/5 transition-all"
@@ -57,12 +65,14 @@
       <div v-if="isMobileMenuOpen" class="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 md:hidden" @click="isMobileMenuOpen = false"></div>
       <slot />
     </main>
+    <AdminToasts />
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue'
 import { useAdminStore } from '../stores/admin'
+import AdminToasts from '../components/admin/AdminToasts.vue'
 
 const router = useRouter()
 useSeo({ title: 'Админ', description: 'mavlono.net admin', noindex: true })
@@ -70,7 +80,18 @@ useHead({ meta: [{ name: 'robots', content: 'noindex, nofollow' }] })
 const adminStore = useAdminStore()
 const isMobileMenuOpen = ref(false)
 
+const route = useRoute()
+const isActive = (item) => (item.exact ? route.path === item.path : route.path.startsWith(item.path))
+
+const icon = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`
+
 const navItems = [
+  {
+    name: 'Назорат',
+    path: '/admin',
+    exact: true,
+    icon: icon('<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>')
+  },
   { 
     name: 'Шеърҳо', 
     path: '/admin/poems', 
@@ -80,6 +101,16 @@ const navItems = [
     name: 'Адибон', 
     path: '/admin/poets', 
     icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>' 
+  },
+  {
+    name: 'Корбарон',
+    path: '/admin/users',
+    icon: icon('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>')
+  },
+  {
+    name: 'Шарҳҳо',
+    path: '/admin/comments',
+    icon: icon('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>')
   }
 ]
 
