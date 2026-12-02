@@ -71,7 +71,7 @@
       :key="poem.id"
       class="bg-surface p-6 rounded-2xl border border-border mb-4 hover:border-gold/30 hover:shadow-lg transition-all group"
     >
-      <router-link :to="'/poems/' + poem.id" class="block decoration-transparent">
+      <router-link :to="poemPath(poem)" class="block decoration-transparent">
         <p class="font-serif text-lg leading-relaxed text-gray-700 italic group-hover:text-text-main transition-colors mb-4 whitespace-pre-line">{{ formatContent(poem.content) }}</p>
       </router-link>
       
@@ -84,13 +84,14 @@
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="group-hover:text-heart transition-colors"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2.1C10.5 3.5 9.26 3 7.5 3A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
           {{ poem.likeCount }}
         </div>
-        <router-link :to="'/poems/' + poem.id" class="text-[0.7rem] font-black text-indigo uppercase tracking-widest hover:underline">{{ $t('Муфассал хонед →') }}</router-link>
+        <router-link :to="poemPath(poem)" class="text-[0.7rem] font-black text-indigo uppercase tracking-widest hover:underline">{{ $t('Муфассал хонед →') }}</router-link>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
+import { poemPath } from '~/utils/slug'
 import { ref, computed } from 'vue'
 import { API_URL } from '../../../config'
 import { normalizeBreaks, poemLines, truncate } from '../../../utils/text'

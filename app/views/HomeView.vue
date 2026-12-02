@@ -111,7 +111,7 @@
         <span class="text-sm font-bold text-text-main group-hover:text-indigo transition-colors">{{ poem.poet?.name }}</span>
       </router-link>
 
-      <router-link :to="'/poems/' + poem.id" class="block decoration-transparent">
+      <router-link :to="poemPath(poem)" class="block decoration-transparent">
         <p class="font-serif text-xl leading-relaxed text-gray-700 whitespace-pre-line">{{ formatContent(poem.content) }}</p>
         
         <div v-if="poem.tags" class="flex flex-wrap gap-2 mt-4">
@@ -137,6 +137,7 @@
 </template>
 
 <script setup>
+import { poemPath } from '~/utils/slug'
 import { ref, onMounted, computed, reactive } from 'vue'
 import { API_URL } from '../config'
 import { normalizeBreaks } from '../utils/text'

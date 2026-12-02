@@ -37,7 +37,7 @@
           :key="poem.id"
           class="snap-start shrink-0 w-[260px] md:w-[300px] glass-card p-5 rounded-2xl border border-border hover:border-gold/40 transition-all group"
         >
-          <router-link :to="'/poems/' + poem.id" class="decoration-transparent h-full flex flex-col">
+          <router-link :to="poemPath(poem)" class="decoration-transparent h-full flex flex-col">
             <p class="font-serif text-lg leading-relaxed text-gray-700 italic line-clamp-6 mb-4 flex-1 whitespace-pre-line">
               {{ formatSnippet(poem.content) }}
             </p>
@@ -88,6 +88,7 @@
 </template>
 
 <script setup>
+import { poemPath } from '~/utils/slug'
 import { ref, computed } from 'vue'
 import { normalizeBreaks, escapeHtml, poemLines, truncate } from '../../../utils/text'
 import PoetAvatar from '../../../components/PoetAvatar.vue'

@@ -76,7 +76,7 @@
           <router-link 
             v-for="poem in likedPoems" 
             :key="poem.id" 
-            :to="'/poems/' + poem.id"
+            :to="poemPath(poem)"
             class="block bg-surface p-5 rounded-2xl border border-border hover:border-heart/30 hover:shadow-md transition-all group decoration-transparent"
           >
             <div class="flex justify-between items-center gap-4">
@@ -106,7 +106,7 @@
           <router-link 
             v-for="poem in recentPoems" 
             :key="poem.id" 
-            :to="'/poems/' + poem.id"
+            :to="poemPath(poem)"
             class="block bg-surface p-6 rounded-2xl border border-border hover:border-indigo/30 hover:shadow-lg transition-all group decoration-transparent flex flex-col justify-between min-h-[140px]"
           >
             <div>
@@ -140,6 +140,7 @@
 </template>
 
 <script setup>
+import { poemPath } from '~/utils/slug'
 import { ref, onMounted, computed, watch } from 'vue'
 import { useAuthStore } from '../../stores/auth'
 import { API_URL } from '../../config'

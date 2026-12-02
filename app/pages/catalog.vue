@@ -95,7 +95,7 @@
         </h3>
         <ul class="space-y-1.5">
           <li v-for="p in group.poems" :key="p.id">
-            <router-link :to="'/poems/' + p.id" class="text-sm text-text-muted hover:text-indigo">{{ p.title }}</router-link>
+            <router-link :to="p.path" class="text-sm text-text-muted hover:text-indigo">{{ p.title }}</router-link>
           </li>
         </ul>
       </section>
@@ -104,6 +104,7 @@
 </template>
 
 <script setup>
+import { poemPath } from '~/utils/slug'
 import { ref, computed } from 'vue'
 import { poemLines, truncate } from '../utils/text'
 import { API_URL } from '../config'
@@ -123,7 +124,7 @@ const poemGroups = computed(() => {
   const byPoet = new Map(poets.value.map(p => [p.id, { poet: p, poems: [] }]))
   for (const p of poemIndex.value) {
     const g = byPoet.get(p.poet_id)
-    if (g) g.poems.push({ id: p.id, title: truncate(poemLines(p.content, 1)[0] || `#${p.id}`, 70) })
+    if (g) g.poems.push({ id: p.id, path: poemPath(p), title: truncate(poemLines(p.content, 1)[0] || `#${p.id}`, 70) })
   }
   return [...byPoet.values()].filter(g => g.poems.length)
 })

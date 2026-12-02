@@ -1,9 +1,10 @@
 import { defineEventHandler, setHeader } from 'h3'
+import { poemPath } from '../../app/utils/slug'
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 // Dynamic sitemap: every poet page, biography page and poem page, so search engines
-// can discover all content. Poem ids come from /api/poems/sitemap/all.
+// can discover all content. Poem ids and opening lines (for the slug) come from /api/poems/sitemap/all.
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig(event)
   const site = String(config.public.siteUrl).replace(/\/+$/, '')
@@ -28,7 +29,7 @@ export default defineEventHandler(async (event) => {
     }
     for (const p of poems || []) {
       urls.push({
-        loc: `${site}/poems/${p.id}`,
+        loc: `${site}${poemPath(p)}`,
         lastmod: p.created_at ? new Date(p.created_at).toISOString() : undefined,
         priority: '0.7',
         changefreq: 'monthly',

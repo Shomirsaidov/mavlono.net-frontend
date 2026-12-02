@@ -134,7 +134,7 @@
             <span class="text-sm font-bold text-text-main group-hover:text-indigo transition-colors">{{ p.poet?.name }}</span>
           </router-link>
 
-          <router-link :to="'/poems/' + p.id" class="block decoration-transparent">
+          <router-link :to="poemPath(p)" class="block decoration-transparent">
             <p class="font-serif text-xl leading-relaxed text-gray-700 whitespace-pre-line italic">{{ formatContent(p.content) }}</p>
             
             <div v-if="p.tags" class="flex flex-wrap gap-2 mt-4">
@@ -162,6 +162,7 @@
 </template>
 
 <script setup>
+import { poemPath, poemIdFromParam } from '~/utils/slug'
 import { t } from '../../i18n'
 import { ref, computed } from 'vue'
 import { useAuthStore } from '../../stores/auth'
@@ -174,7 +175,12 @@ const route = useRoute()
 
 // Rendered on the server so search engines receive the full poem text.
 // Only the fields the page needs are kept (the API also returns the author's e-mail).
-const data = await useApiRecord(`poem-${route.params.id}`, `/api/poems/${route.params.id}`, {
+// The URL is either the legacy /poems/<id> or /poems/<slug>-<id>; both serve the same poem
+// (the canonical link below points search engines at the slug version).
+const poemId = poemIdFromParam(route.params.id)
+if (!poemId) throw createError({ statusCode: 404, statusMessage: 'Poem not found', fatal: true })
+
+const data = await useApiRecord(`poem-${poemId}`, `/api/poems/${poemId}`, {
   notFoundMessage: 'Poem not found',
   transform: (res) => ({
     poem: res.poem && { ...res.poem, user: res.poem.user && { id: res.poem.user.id, name: res.poem.user.name } },
@@ -237,6 +243,7 @@ useSeo(() => ({
   title: pageTitle.value,
   description: seoDescription.value,
   type: 'article',
+  path: poem.value ? poemPath(poem.value) : undefined,
   image: poetAvatar.value,
   imageAlt: poetName.value,
   publishedTime: poem.value?.created_at,
