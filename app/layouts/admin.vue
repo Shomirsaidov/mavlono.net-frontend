@@ -70,7 +70,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useAdminStore } from '../stores/admin'
 import AdminToasts from '../components/admin/AdminToasts.vue'
 
@@ -79,6 +79,9 @@ useSeo({ title: 'Админ', description: 'mavlono.net admin', noindex: true })
 useHead({ meta: [{ name: 'robots', content: 'noindex, nofollow' }] })
 const adminStore = useAdminStore()
 const isMobileMenuOpen = ref(false)
+
+// Visits from a browser that has opened the admin panel are not logged.
+onMounted(() => localStorage.setItem('admin_browser', '1'))
 
 const route = useRoute()
 const isActive = (item) => (item.exact ? route.path === item.path : route.path.startsWith(item.path))
@@ -111,6 +114,11 @@ const navItems = [
     name: 'Шарҳҳо',
     path: '/admin/comments',
     icon: icon('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>')
+  },
+  {
+    name: 'Ташрифҳо',
+    path: '/admin/visits',
+    icon: icon('<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>')
   }
 ]
 
