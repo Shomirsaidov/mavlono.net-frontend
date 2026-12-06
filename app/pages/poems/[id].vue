@@ -12,9 +12,13 @@
 
     <!-- Poem body -->
     <h1 class="sr-only">{{ pageTitle }}</h1>
-    <p class="font-serif text-xl md:text-2xl leading-[1.7] text-gray-800 mb-12 whitespace-pre-line selection:bg-gold/10 italic">
+    <p ref="poemText" class="font-serif text-xl md:text-2xl leading-[1.7] text-gray-800 mb-12 whitespace-pre-line selection:bg-gold/10 italic">
       {{ normalizeBreaks(poem.content) }}
     </p>
+
+    <ClientOnly>
+      <PoemSelectionToolbar :target="poemText" :poem="poem" />
+    </ClientOnly>
 
     <!-- Stats row -->
     <div class="flex items-center gap-6 mb-10 py-6 border-y border-border">
@@ -169,6 +173,7 @@ import { useAuthStore } from '../../stores/auth'
 import { API_URL } from '../../config'
 import { normalizeBreaks, poemLines, truncate, formatDate } from '../../utils/text'
 import PoetAvatar from '../../components/PoetAvatar.vue'
+import PoemSelectionToolbar from '../../components/PoemSelectionToolbar.vue'
 
 const authStore = useAuthStore()
 const route = useRoute()
@@ -189,6 +194,7 @@ const data = await useApiRecord(`poem-${poemId}`, `/api/poems/${poemId}`, {
 })
 
 const poem = ref(data.value?.poem || null)
+const poemText = ref(null)
 const hasLiked = ref(false)
 const likeCount = ref(poem.value?.likes?.length || 0)
 const vocabQuery = ref('')

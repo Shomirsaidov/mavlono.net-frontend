@@ -17,7 +17,15 @@
       </div>
     </div>
 
-    <div v-if="loading" class="bg-white p-8 rounded-3xl border border-border border-l-4 border-l-gold shadow-2xl relative overflow-hidden">
+    <div v-if="excerpt" class="mb-6 bg-gold/10 border border-gold/30 rounded-2xl p-5 flex items-start gap-4">
+      <div class="flex-1 min-w-0">
+        <div class="text-[0.65rem] font-black text-gold uppercase tracking-[0.2em] mb-2">{{ $t('Порчаи интихобшуда') }}</div>
+        <blockquote class="font-serif italic text-lg text-gray-800 whitespace-pre-line">{{ excerpt }}</blockquote>
+      </div>
+      <button @click="excerpt = ''" :title="$t('Тамоми шеърро шарҳ диҳед')" class="text-text-faint hover:text-heart p-1 shrink-0">✕</button>
+    </div>
+
+    <div v-if="loading && !response" class="bg-white p-8 rounded-3xl border border-border border-l-4 border-l-gold shadow-2xl relative overflow-hidden">
       <div class="flex items-center gap-4 mb-6">
         <div class="relative flex h-10 w-10 items-center justify-center">
           <span class="absolute inline-flex h-full w-full rounded-full bg-gold/30 animate-ping"></span>
@@ -40,7 +48,7 @@
       </div>
     </div>
 
-    <div v-else-if="response" class="bg-white p-8 rounded-3xl border border-border border-l-4 border-l-gold shadow-2xl relative overflow-hidden group">
+    <div v-if="response" class="bg-white p-8 rounded-3xl border border-border border-l-4 border-l-gold shadow-2xl relative overflow-hidden group">
       <div class="absolute top-0 right-0 p-4 opacity-[0.03] group-hover:opacity-[0.07] transition-opacity">
         <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
       </div>
@@ -49,6 +57,7 @@
         {{ $t('Шарҳи ҳуши сунъӣ') }}
       </div>
       <div class="ai-md font-serif text-lg md:text-xl leading-relaxed text-gray-800" v-html="renderedResponse"></div>
+      <p v-if="incomplete" class="mt-6 text-sm text-heart font-bold">{{ $t('Ҷавоб пурра нашуд.') }} <button @click="send" class="underline">{{ $t('Дубора кӯшиш кунед') }}</button></p>
     </div>
   </div>
 </template>
@@ -65,6 +74,7 @@ useSeo({
 })
 const route = useRoute()
 const query = ref(route.query.query || '')
+const excerpt = ref(route.query.excerpt || '')
 const response = ref('')
 const loading = ref(false)
 const loadingMessages = [
@@ -83,14 +93,33 @@ watch(loading, (v) => {
 })
 onBeforeUnmount(() => clearInterval(msgTimer))
 const renderedResponse = computed(() => DOMPurify.sanitize(marked.parse(response.value, { breaks: true })))
+const incomplete = ref(false)
+const END_OK = '\u0003'
+const END_TRUNCATED = '\u0002'
 const send = async () => {
   if (!query.value.trim()) return
-  loading.value = true; response.value = ''
+  loading.value = true; response.value = ''; incomplete.value = false
   try {
-    const r = await fetch(`${API_URL}/api/ai/send`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: query.value }) })
-    const data = await r.json()
-    response.value = data.response || data.message || t('Ҷавоб нест.')
-  } catch(e) { response.value = t('Хатогӣ рух дод. Дубора кӯшиш кунед.') }
+    const r = await fetch(`${API_URL}/api/ai/send`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: query.value, excerpt: excerpt.value }) })
+    if (!r.ok || !r.body) throw new Error('bad response')
+    // The explanation arrives in pieces; show it as it is written, until the end marker.
+    const reader = r.body.getReader()
+    const decoder = new TextDecoder()
+    let raw = ''
+    let finished = false
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      raw += decoder.decode(value, { stream: true })
+      finished = raw.includes(END_OK) || raw.includes(END_TRUNCATED)
+      response.value = raw.replace(/[\u0002\u0003]/g, '')
+    }
+    incomplete.value = !finished || raw.includes(END_TRUNCATED)
+    if (!response.value) response.value = t('Ҷавоб нест.')
+  } catch(e) {
+    if (!response.value) response.value = t('Хатогӣ рух дод. Дубора кӯшиш кунед.')
+    else incomplete.value = true
+  }
   finally { loading.value = false }
 }
 onMounted(() => { if (query.value) send() })

@@ -313,6 +313,16 @@ const en = {
   'Бештар дар бораи ӯ': 'More about him',
   'Шеърро на танҳо бихонед — бифаҳмед': "Don't just read poetry — understand it",
   'Ҳисоб кушоед, то лентаи шахсии худро бинед, шеърҳоро писанд кунед, назар нависед ва ба шоирони дӯстдоштаатон обуна шавед.': 'Create an account to see your personal feed, like poems, comment and subscribe to your favorite poets.',
+  'Иқтибос': 'Quote',
+  'Иқтибосҳо': 'Quotes',
+  'Шарҳи AI': 'AI explain',
+  'Бозгашт': 'Back',
+  'Барои иқтибос аввал ворид шавед': 'Sign in to save quotes',
+  'Иқтибос ба профили шумо илова шуд ✓': 'Quote added to your profile ✓',
+  'Порчаи интихобшуда': 'Selected passage',
+  'Тамоми шеърро шарҳ диҳед': 'Explain the whole poem',
+  'Ҷавоб пурра нашуд.': 'The answer was not completed.',
+  'Дубора кӯшиш кунед': 'Try again',
 }
 
 const dictionaries = { en }

@@ -46,6 +46,25 @@
         </div>
       </div>
 
+      <!-- Saved quotes -->
+      <section v-if="quotes.length" class="mb-10">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-1.5 h-6 bg-gold rounded-full"></div>
+          <h2 class="text-xl font-bold text-text-main">{{ $t('Иқтибосҳо') }}</h2>
+        </div>
+        <div class="space-y-4">
+          <figure v-for="q in quotes" :key="q.id" class="relative bg-surface p-6 rounded-2xl border border-border border-l-4 border-l-gold shadow-sm group">
+            <router-link :to="poemPath(q.poem)" class="block decoration-transparent">
+              <blockquote class="font-serif text-lg leading-relaxed text-gray-800 italic whitespace-pre-line">{{ q.text }}</blockquote>
+              <figcaption class="mt-3 text-[0.65rem] font-black text-text-faint uppercase tracking-widest">— {{ q.poem.poet?.name || $t('Номаълум') }}</figcaption>
+            </router-link>
+            <button v-if="isMyProfile" @click="removeQuote(q)" :title="$t('Нест кардан')" class="absolute top-3 right-3 p-2 rounded-lg text-text-faint hover:text-heart hover:bg-heart/5 transition-all">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </figure>
+        </div>
+      </section>
+
       <!-- Subscribed Poets (Snap Scroll) -->
       <section v-if="subscribedPoets && subscribedPoets.length" class="mt-12 mb-10 overflow-hidden">
         <div class="flex items-center gap-3 mb-6">
@@ -124,7 +143,7 @@
       </div>
       
       <!-- Empty state if all new blocks are empty -->
-      <div v-if="!recentPoems.length && !likedPoems.length && !subscribedPoets.length" class="empty-state">
+      <div v-if="!recentPoems.length && !likedPoems.length && !subscribedPoets.length && !quotes.length" class="empty-state">
         <p>{{ $t('Шумо ҳоло ҳеҷ фаъолияте надоред.') }}</p>
         <router-link to="/catalog" class="btn btn-gold px-6 py-2 text-sm mt-4 inline-block">{{ $t('Ба каталог гузарам') }}</router-link>
       </div>
@@ -164,11 +183,21 @@ const totalViews = ref(0)
 const recentPoems = ref([])
 const likedPoems = ref([])
 const subscribedPoets = ref([])
+const quotes = ref([])
 const loading = ref(true)
 
 const formatSnippet = (c) => {
   if (!c) return ''
   return normalizeBreaks(c).split('\n').filter(l => l.trim())[0] + '...'
+}
+
+const removeQuote = async (q) => {
+  const before = quotes.value
+  quotes.value = before.filter(x => x.id !== q.id)
+  try {
+    const res = await fetch(`${API_URL}/api/quotes/${q.id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${authStore.token}` } })
+    if (!res.ok) throw new Error()
+  } catch (e) { quotes.value = before }
 }
 
 const handleLogout = () => {
@@ -192,6 +221,7 @@ const fetchProfile = async () => {
       recentPoems.value = data.recentPoems || []
       likedPoems.value = data.likedPoems || []
       subscribedPoets.value = data.subscribedPoets || []
+      quotes.value = data.quotes || []
       
       // Compute stats
       myPoemsCount.value = recentPoems.value.length
