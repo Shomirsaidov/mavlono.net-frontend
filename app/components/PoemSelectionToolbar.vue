@@ -42,6 +42,7 @@ import { useAuthStore } from '../stores/auth'
 import { API_URL } from '../config'
 import { poemPath } from '~/utils/slug'
 import { normalizeBreaks } from '../utils/text'
+import { shareLinks } from '../utils/share'
 import { t } from '../i18n'
 
 const props = defineProps({
@@ -131,12 +132,9 @@ const shareText = computed(() => {
   const poet = props.poem.poet?.name
   return { text: `«${selected.value}»${poet ? `\n— ${poet}` : ''}`, url }
 })
-const telegramUrl = computed(() => visible.value
-  ? `https://t.me/share/url?url=${encodeURIComponent(shareText.value.url)}&text=${encodeURIComponent(shareText.value.text)}`
-  : '#')
-const whatsappUrl = computed(() => visible.value
-  ? `https://wa.me/?text=${encodeURIComponent(`${shareText.value.text}\n${shareText.value.url}`)}`
-  : '#')
+const links = computed(() => (visible.value ? shareLinks(shareText.value) : { telegram: '#', whatsapp: '#' }))
+const telegramUrl = computed(() => links.value.telegram)
+const whatsappUrl = computed(() => links.value.whatsapp)
 
 // ── Quote ──
 const saveQuote = async () => {

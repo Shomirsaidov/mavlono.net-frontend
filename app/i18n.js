@@ -323,6 +323,12 @@ const en = {
   'Тамоми шеърро шарҳ диҳед': 'Explain the whole poem',
   'Ҷавоб пурра нашуд.': 'The answer was not completed.',
   'Дубора кӯшиш кунед': 'Try again',
+  'Захира': 'Save',
+  'Захира шуд': 'Saved',
+  'Маҷмӯаи ман': 'My collection',
+  'Танҳо шумо мебинед': 'Only you can see this',
+  'Маҷмӯаи шумо ҳоло холист. Дар саҳифаи шеър тугмаи «Захира»-ро пахш кунед.': 'Your collection is empty. Press "Save" on a poem page.',
+  'Аз маҷмӯа хориҷ кардан': 'Remove from collection',
 }
 
 const dictionaries = { en }

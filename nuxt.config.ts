@@ -28,6 +28,7 @@ export default defineNuxtConfig({
     '/admin/**': { ssr: false },
     '/users/**': { ssr: false },
     '/profile': { ssr: false },
+    '/collection': { ssr: false },
     '/write': { ssr: false },
     '/settings': { ssr: false },
     '/auth': { ssr: false },

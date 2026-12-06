@@ -21,7 +21,7 @@
     </ClientOnly>
 
     <!-- Stats row -->
-    <div class="flex items-center gap-6 mb-10 py-6 border-y border-border">
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-4 mb-10 py-6 border-y border-border">
       <button 
         class="flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-bold transition-all"
         :class="hasLiked ? 'bg-heart text-white shadow-lg shadow-heart/20' : 'bg-surface-2 text-text-faint hover:text-heart hover:bg-heart/5'"
@@ -35,6 +35,33 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
         {{ $t('{n} бор хонда шуд', { n: poem.views?.length || 0 }) }}
       </div>
+
+      <!-- Send -->
+      <div class="flex items-center gap-2">
+        <button
+          class="flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold bg-surface-2 text-text-faint hover:text-indigo hover:bg-indigo-light transition-all"
+          :aria-expanded="showSend"
+          @click="showSend = !showSend"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+          {{ $t('Фиристодан') }}
+        </button>
+        <template v-if="showSend">
+          <a :href="poemShare.telegram" target="_blank" rel="noopener" class="px-4 py-2 rounded-full text-xs font-bold bg-indigo text-white hover:opacity-90 transition-all decoration-transparent" @click="showSend = false">Telegram</a>
+          <a :href="poemShare.whatsapp" target="_blank" rel="noopener" class="px-4 py-2 rounded-full text-xs font-bold bg-indigo text-white hover:opacity-90 transition-all decoration-transparent" @click="showSend = false">WhatsApp</a>
+        </template>
+      </div>
+
+      <!-- Save to private collection -->
+      <button
+        class="flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold transition-all"
+        :class="isSaved ? 'bg-gold text-white shadow-lg shadow-gold/20' : 'bg-surface-2 text-text-faint hover:text-gold hover:bg-gold/10'"
+        :disabled="savingPoem"
+        @click="toggleSave"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" :fill="isSaved ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        {{ isSaved ? $t('Захира шуд') : $t('Захира') }}
+      </button>
     </div>
 
     <!-- Tags -->
@@ -174,6 +201,7 @@ import { API_URL } from '../../config'
 import { normalizeBreaks, poemLines, truncate, formatDate } from '../../utils/text'
 import PoetAvatar from '../../components/PoetAvatar.vue'
 import PoemSelectionToolbar from '../../components/PoemSelectionToolbar.vue'
+import { shareLinks } from '../../utils/share'
 
 const authStore = useAuthStore()
 const route = useRoute()
@@ -213,16 +241,54 @@ const similarPoems = ref(
 // Signed-in state is only known in the browser (after hydration).
 onMounted(() => {
   const uid = authStore.currentUserId
+  loadSavedState()
   if (!authStore.isAuthenticated) return
   hasLiked.value = (poem.value?.likes || []).some(l => l.user_id === uid)
   similarPoems.value.forEach(p => { p._liked = (p.likes || []).some(l => l.user_id === uid) })
 })
 watch(() => authStore.isAuthenticated, (v) => {
-  if (!v) return
+  if (!v) { isSaved.value = false; return }
+  loadSavedState()
   const uid = authStore.currentUserId
   hasLiked.value = (poem.value?.likes || []).some(l => l.user_id === uid)
   similarPoems.value.forEach(p => { p._liked = (p.likes || []).some(l => l.user_id === uid) })
 })
+
+// ── Send (Telegram / WhatsApp) ──
+const showSend = ref(false)
+const poemShare = computed(() => {
+  if (!poem.value) return { telegram: '#', whatsapp: '#' }
+  const body = normalizeBreaks(poem.value.content).trim()
+  const text = (body.length > 1500 ? body.slice(0, 1500).replace(/\s+\S*$/, '') + '…' : body) +
+    (poem.value.poet?.name ? `\n— ${poem.value.poet.name}` : '')
+  const origin = import.meta.client ? window.location.origin : 'https://www.mavlono.net'
+  return shareLinks({ text, url: origin + poemPath(poem.value) })
+})
+
+// ── Save to the reader's private collection ──
+const isSaved = ref(false)
+const savingPoem = ref(false)
+const authHeader = () => ({ Authorization: `Bearer ${authStore.token}` })
+const loadSavedState = async () => {
+  if (!authStore.isAuthenticated || !poem.value) return
+  try {
+    const res = await fetch(`${API_URL}/api/saved/status/${poem.value.id}`, { headers: authHeader() })
+    if (res.ok) isSaved.value = (await res.json()).saved
+  } catch (e) { /* keep unsaved look */ }
+}
+const toggleSave = async () => {
+  if (!authStore.isAuthenticated) {
+    alert(t('Лутфан аввал ба система ворид шавед.'))
+    return
+  }
+  const was = isSaved.value
+  isSaved.value = !was
+  savingPoem.value = true
+  try {
+    const res = await fetch(`${API_URL}/api/saved/${poem.value.id}`, { method: was ? 'DELETE' : 'PUT', headers: authHeader() })
+    if (!res.ok) throw new Error()
+  } catch (e) { isSaved.value = was } finally { savingPoem.value = false }
+}
 
 const currentTags = computed(() => poem.value?.tags ? poem.value.tags.split(',').map(t => t.trim()).filter(Boolean) : [])
 

@@ -4,7 +4,7 @@ import { useAuthStore } from '~/stores/auth'
 // client-rendered only (see routeRules), so localStorage is available here.
 export default defineNuxtRouteMiddleware((to) => {
   if (import.meta.server) return
-  if (to.path !== '/profile') return
+  if (!['/profile', '/collection'].includes(to.path)) return
   const auth = useAuthStore()
   auth.hydrate()
   if (!auth.isAuthenticated) return navigateTo('/auth')
