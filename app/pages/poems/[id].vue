@@ -24,7 +24,7 @@
     <div class="flex flex-wrap items-center gap-x-6 gap-y-4 mb-10 py-6 border-y border-border">
       <button 
         class="flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-bold transition-all"
-        :class="hasLiked ? 'bg-heart text-white shadow-lg shadow-heart/20' : 'bg-surface-2 text-text-faint hover:text-heart hover:bg-heart/5'"
+        :class="hasLiked ? 'bg-heart text-white' : 'bg-surface-2 text-text-faint hover:text-heart hover:bg-heart/5'"
         @click="handleLike"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2.1C10.5 3.5 9.26 3 7.5 3A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
@@ -50,7 +50,7 @@
       <!-- Save to private collection -->
       <button
         class="flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-bold transition-all"
-        :class="isSaved ? 'bg-gold text-white shadow-lg shadow-gold/20' : 'bg-surface-2 text-text-faint hover:text-gold hover:bg-gold/10'"
+        :class="isSaved ? 'bg-gold text-white' : 'bg-surface-2 text-text-faint hover:text-gold hover:bg-gold/10'"
         :disabled="savingPoem"
         @click="toggleSave"
       >
@@ -66,7 +66,7 @@
 
     <!-- Tags -->
     <div class="flex flex-wrap gap-2 mb-12" v-if="poem.genre || poem.tags">
-      <span class="px-4 py-1.5 bg-indigo text-white text-[0.7rem] font-bold uppercase tracking-widest rounded-full shadow-md shadow-indigo/20">{{ poem.genre }}</span>
+      <span class="px-4 py-1.5 bg-indigo text-white text-[0.7rem] font-bold uppercase tracking-widest rounded-full">{{ poem.genre }}</span>
       <router-link v-for="tag in currentTags" :key="tag" :to="{ path: '/search', query: { q: tag } }" class="decoration-transparent">
         <span class="px-4 py-1.5 bg-surface-2 text-text-muted hover:text-indigo hover:bg-indigo-light text-[0.7rem] font-bold uppercase tracking-widest rounded-full transition-all border border-border">{{ tag }}</span>
       </router-link>
