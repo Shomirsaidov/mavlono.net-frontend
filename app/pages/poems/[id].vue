@@ -197,6 +197,8 @@
           </div>
         </div>
       </div>
+      <div ref="similarSentinel" class="h-px"></div>
+      <div v-if="loadingSimilar" class="flex justify-center py-8"><span class="animate-spin h-7 w-7 border-4 border-indigo/20 border-t-indigo rounded-full"></span></div>
     </div>
   </div>
 </template>
@@ -211,6 +213,7 @@ import { normalizeBreaks, poemLines, truncate, formatDate } from '../../utils/te
 import PoetAvatar from '../../components/PoetAvatar.vue'
 import PoemSelectionToolbar from '../../components/PoemSelectionToolbar.vue'
 import { shareLinks } from '../../utils/share'
+import { useLoadMore } from '../../composables/useLoadMore'
 
 const authStore = useAuthStore()
 const route = useRoute()
@@ -246,6 +249,34 @@ const similarPoems = ref(
     _likeCount: p.likes?.length || 0
   }))
 )
+
+// More recommendations load as the reader reaches the end of the list.
+const similarSentinel = ref(null)
+const loadingSimilar = ref(false)
+let moreSimilar = true
+const loadMoreSimilar = async () => {
+  if (!moreSimilar || !poem.value) return false
+  loadingSimilar.value = true
+  try {
+    const res = await fetch(`${API_URL}/api/poems/${poem.value.id}/similar`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ exclude: similarPoems.value.map(p => p.id) }),
+    })
+    if (!res.ok) throw new Error('similar failed')
+    const data = await res.json()
+    const uid = authStore.currentUserId
+    const seen = new Set(similarPoems.value.map(p => p.id))
+    similarPoems.value.push(...data.items.filter(p => !seen.has(p.id)).map(p => ({
+      ...p,
+      _liked: (p.likes || []).some(l => l.user_id === uid),
+      _likeCount: p.likes?.length || 0,
+    })))
+    moreSimilar = data.hasMore && data.items.length > 0
+    return moreSimilar
+  } finally { loadingSimilar.value = false }
+}
+useLoadMore(similarSentinel, loadMoreSimilar)
 
 // Signed-in state is only known in the browser (after hydration).
 onMounted(() => {

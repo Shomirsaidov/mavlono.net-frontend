@@ -68,7 +68,7 @@
       <!-- Active Filter Indicator -->
       <div v-if="hasActiveFilters" class="mt-6 flex items-center justify-between pt-4 border-t border-border/50">
         <div class="text-[0.65rem] font-bold text-indigo italic">
-          {{ $t('Шумораи натиҷаҳо: {n}', { n: filteredPoems.length }) }}
+          {{ $t('Шумораи натиҷаҳо: {n}', { n: total }) }}
         </div>
         <button @click="resetFilters" class="text-[0.65rem] font-black uppercase tracking-widest text-heart hover:underline flex items-center gap-1.5">
           {{ $t('Тоза кардани филтр') }}
@@ -91,7 +91,7 @@
   </template>
 
   <!-- Empty -->
-  <div v-else-if="filteredPoems.length === 0" class="empty-state">
+  <div v-else-if="poems.length === 0 && !hasMore" class="empty-state">
     <div class="bg-surface-2 p-10 rounded-[3rem] text-center border-2 border-dashed border-border mb-10">
       <svg class="mx-auto mb-6 text-text-faint" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
       <p class="text-text-main font-bold text-lg mb-2">{{ $t('Шеър ёфт нашуд') }}</p>
@@ -102,7 +102,7 @@
   <!-- Feed -->
   <template v-else>
     <div
-      v-for="(poem, i) in filteredPoems"
+      v-for="poem in poems"
       :key="poem.id"
       class="bg-surface p-6 rounded-2xl border border-border mb-6 shadow-sm hover:shadow-lg transition-all duration-300 hover:border-gold/30 group"
     >
@@ -133,19 +133,30 @@
         <span class="text-[0.6rem] font-black uppercase tracking-widest text-text-faint italic" v-if="poem.genre">{{ poem.genre }}</span>
       </div>
     </div>
+    <div ref="sentinel" class="h-px"></div>
+    <div v-if="loadingMore" class="flex justify-center py-8"><span class="animate-spin h-7 w-7 border-4 border-indigo/20 border-t-indigo rounded-full"></span></div>
+    <p v-else-if="!hasMore && poems.length > 3" class="text-center text-xs font-bold uppercase tracking-widest text-text-faint py-8">{{ $t('Ҳамаи шеърҳо нишон дода шуданд') }}</p>
   </template>
 </template>
 
 <script setup>
 import { poemPath } from '~/utils/slug'
-import { ref, onMounted, computed, reactive } from 'vue'
+import { ref, onMounted, computed, reactive, watch } from 'vue'
 import { API_URL } from '../config'
 import { normalizeBreaks } from '../utils/text'
+import { useAuthStore } from '../stores/auth'
+import { useLoadMore } from '../composables/useLoadMore'
 import PoetAvatar from '../components/PoetAvatar.vue'
 
+const PAGE = 10
+const authStore = useAuthStore()
 const poems = ref([])
+const total = ref(0)
+const hasMore = ref(true)
 const loading = ref(true)
+const loadingMore = ref(false)
 const showFilters = ref(false)
+const sentinel = ref(null)
 const metadata = reactive({
   poets: [],
   genres: [],
@@ -167,15 +178,6 @@ const activeFiltersCount = computed(() => {
   return count
 })
 
-const filteredPoems = computed(() => {
-  return poems.value.filter(p => {
-    const matchPoet = !filters.poetId || p.poet_id === filters.poetId
-    const matchGenre = !filters.genre || p.genre === filters.genre
-    const matchTag = !filters.tag || (p.tags && p.tags.split(',').map(t => t.trim().toLowerCase()).includes(filters.tag.toLowerCase()))
-    return matchPoet && matchGenre && matchTag
-  })
-})
-
 const resetFilters = () => {
   filters.poetId = null
   filters.genre = null
@@ -188,34 +190,64 @@ const formatContent = (c) => {
   return lines.slice(0, 4).join('\n') + (lines.length > 4 ? '\n...' : '')
 }
 
-onMounted(async () => {
+const withLikes = (p) => ({
+  ...p,
+  _likeCount: p.likes?.length || 0,
+  _liked: (p.likes || []).some(l => l.user_id === authStore.currentUserId)
+})
+
+// Loads the next page of the feed. Resolves to true while more poems remain.
+let generation = 0
+const loadPage = async () => {
+  if (!hasMore.value) return false
+  const mine = generation
+  loadingMore.value = poems.value.length > 0
   try {
-    // Parallel fetch main content and metadata
-    const [poemsRes, metaRes] = await Promise.all([
-      fetch(`${API_URL}/api/poems/recent`),
-      fetch(`${API_URL}/api/poems/filters/metadata`)
-    ])
-    
-    const poemsData = await poemsRes.json()
-    const metaData = await metaRes.json()
+    const params = new URLSearchParams({ offset: poems.value.length, limit: PAGE })
+    if (filters.poetId) params.set('poet_id', filters.poetId)
+    if (filters.genre) params.set('genre', filters.genre)
+    if (filters.tag) params.set('tag', filters.tag)
+    const res = await fetch(`${API_URL}/api/poems/feed?${params}`)
+    if (!res.ok) throw new Error('feed failed')
+    const data = await res.json()
+    if (mine !== generation) return hasMore.value // filters changed meanwhile: keep going with the new ones
+    const seen = new Set(poems.value.map(p => p.id))
+    poems.value.push(...data.items.filter(p => !seen.has(p.id)).map(withLikes))
+    total.value = data.total
+    hasMore.value = data.hasMore
+    return data.hasMore
+  } finally {
+    if (mine === generation) { loadingMore.value = false; loading.value = false }
+  }
+}
 
-    if (Array.isArray(poemsData)) {
-      poems.value = poemsData.map(p => ({
-        ...p,
-        _likeCount: p.likes?.length || 0,
-        _liked: p.likes?.some(l => l.user_id === 1)
-      }))
-    }
-    
-    metadata.poets = metaData.poets || []
-    metadata.genres = metaData.genres || []
-    metadata.tags = metaData.tags || []
+const feed = useLoadMore(sentinel, loadPage)
 
-  } catch(e) { console.error(e) }
-  finally { loading.value = false }
+// Filters apply to every poem on the server, so changing them restarts the feed.
+watch(() => [filters.poetId, filters.genre, filters.tag], async () => {
+  generation++
+  poems.value = []
+  hasMore.value = true
+  loading.value = true
+  try { await loadPage() } catch (e) { loading.value = false }
+  feed.reset()
+})
+
+onMounted(async () => {
+  fetch(`${API_URL}/api/poems/filters/metadata`)
+    .then(r => r.json())
+    .then(metaData => {
+      metadata.poets = metaData.poets || []
+      metadata.genres = metaData.genres || []
+      metadata.tags = metaData.tags || []
+    })
+    .catch(e => console.error(e))
+  try { await loadPage() } catch (e) { console.error(e); loading.value = false }
+  feed.reset()
 })
 
 const like = async (poem) => {
+  if (!authStore.isAuthenticated) return
   const wasLiked = poem._liked
   poem._liked = !poem._liked
   poem._likeCount += poem._liked ? 1 : -1
@@ -223,7 +255,7 @@ const like = async (poem) => {
   try {
     const res = await fetch(`${API_URL}/api/poems/${poem.id}/like`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ user_id: 1 })
+      body: JSON.stringify({ user_id: authStore.currentUserId })
     })
     const data = await res.json()
     if (data.action === 'liked') { poem._liked = true }
@@ -231,7 +263,7 @@ const like = async (poem) => {
     if (typeof data.newCount === 'number') poem._likeCount = data.newCount
   } catch(e) {
     poem._liked = wasLiked
-    poem._likeCount += wasLiked ? 0 : 0
+    poem._likeCount += wasLiked ? 1 : -1
   }
 }
 </script>

@@ -333,6 +333,7 @@ const en = {
   'Ҳуши сунъӣ шеърро мисраъ ба мисраъ ба забони содда шарҳ медиҳад ва андешаи асосии онро мефаҳмонад.': 'AI explains the poem line by line in plain language and sums up its main idea.',
   'Маслиҳат: барои шарҳи як порча, онро дар матни шеър ҷудо кунед.': 'Tip: to explain just one part, highlight it in the poem text.',
   'Шарҳи AI гиред': 'Get AI explanation',
+  'Ҳамаи шеърҳо нишон дода шуданд': 'You have reached the end',
 }
 
 const dictionaries = { en }
