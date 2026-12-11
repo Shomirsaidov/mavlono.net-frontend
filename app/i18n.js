@@ -329,6 +329,10 @@ const en = {
   'Танҳо шумо мебинед': 'Only you can see this',
   'Маҷмӯаи шумо ҳоло холист. Дар саҳифаи шеър тугмаи «Захира»-ро пахш кунед.': 'Your collection is empty. Press "Save" on a poem page.',
   'Аз маҷмӯа хориҷ кардан': 'Remove from collection',
+  'Маънои ин шеърро фаҳмидан душвор аст?': 'Finding this poem hard to understand?',
+  'Ҳуши сунъӣ шеърро мисраъ ба мисраъ ба забони содда шарҳ медиҳад ва андешаи асосии онро мефаҳмонад.': 'AI explains the poem line by line in plain language and sums up its main idea.',
+  'Маслиҳат: барои шарҳи як порча, онро дар матни шеър ҷудо кунед.': 'Tip: to explain just one part, highlight it in the poem text.',
+  'Шарҳи AI гиред': 'Get AI explanation',
 }
 
 const dictionaries = { en }

@@ -96,13 +96,22 @@
       </div>
     </div>
 
-    <!-- AI meaning button -->
-    <div class="mb-12">
-      <router-link :to="{ path: '/ai', query: { query: normalizeBreaks(poem.content) } }" class="decoration-transparent">
-        <button class="btn btn-outline w-full md:w-auto py-4">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
-          {{ $t('Маънои шеър (AI Шарҳ)') }}
-        </button>
+    <!-- AI meaning card -->
+    <div class="mb-12 bg-gold-light border border-gold/25 rounded-3xl p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-5 md:gap-8">
+      <div class="w-14 h-14 shrink-0 rounded-2xl bg-white border border-gold/25 text-gold flex items-center justify-center">
+        <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>
+      </div>
+      <div class="flex-1 min-w-0">
+        <h2 class="font-serif text-xl md:text-2xl font-bold text-text-main leading-snug">{{ $t('Маънои ин шеърро фаҳмидан душвор аст?') }}</h2>
+        <p class="text-sm text-text-muted mt-2 leading-relaxed">{{ $t('Ҳуши сунъӣ шеърро мисраъ ба мисраъ ба забони содда шарҳ медиҳад ва андешаи асосии онро мефаҳмонад.') }}</p>
+        <p class="text-xs text-text-faint mt-2">{{ $t('Маслиҳат: барои шарҳи як порча, онро дар матни шеър ҷудо кунед.') }}</p>
+      </div>
+      <router-link
+        :to="{ path: '/ai', query: { query: normalizeBreaks(poem.content) } }"
+        class="btn btn-gold px-7 py-3.5 shrink-0 w-full md:w-auto justify-center decoration-transparent"
+      >
+        {{ $t('Шарҳи AI гиред') }}
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
       </router-link>
     </div>
 
